@@ -1,7 +1,3 @@
-// onesignal:managed v1
-// Debug-only verification helper. Safe to keep; never runs in release builds.
-// Called from MainActivity.onCreate(). It requests permission only in debug
-// builds and logs the first real (non-local) push subscription ID.
 package com.tarangatelevision.app
 
 import android.content.Context
@@ -15,23 +11,36 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+/** Debug-only push verification. Failure here must not crash the TV app. */
 object OneSignalSetupVerification {
     private val installed = AtomicBoolean(false)
     private val logged = AtomicBoolean(false)
-    private lateinit var appContext: Context
 
     fun installIfDebug(context: Context) {
         val debug = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        if (!debug || !installed.compareAndSet(false, true)) return
-        appContext = context.applicationContext
-        OneSignal.User.pushSubscription.addObserver(object : IPushSubscriptionObserver {
-            override fun onPushSubscriptionChange(state: PushSubscriptionChangedState) {
-                report(state.current.id)
+        if (!debug || !OneSignalManager.isInitialized() ||
+            !installed.compareAndSet(false, true)
+        ) return
+
+        try {
+            OneSignal.User.pushSubscription.addObserver(
+                object : IPushSubscriptionObserver {
+                    override fun onPushSubscriptionChange(state: PushSubscriptionChangedState) {
+                        report(state.current.id)
+                    }
+                }
+            )
+            report(OneSignal.User.pushSubscription.id)
+            CoroutineScope(Dispatchers.Main).launch {
+                try {
+                    OneSignal.Notifications.requestPermission(false)
+                } catch (error: Exception) {
+                    Log.e("TarongoTV", "Notification permission request failed", error)
+                }
             }
-        })
-        report(OneSignal.User.pushSubscription.id)
-        CoroutineScope(Dispatchers.Main).launch {
-            OneSignal.Notifications.requestPermission(false)
+        } catch (error: Exception) {
+            Log.e("TarongoTV", "Debug push verification failed; app will continue", error)
+            installed.set(false)
         }
     }
 

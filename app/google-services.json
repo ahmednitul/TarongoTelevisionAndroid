@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "817599596563",
+    "project_id": "tarongo-tv",
+    "storage_bucket": "tarongo-tv.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:817599596563:android:615628807e9071b449d7e6",
+        "android_client_info": {
+          "package_name": "com.tarangatelevision.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKBOGMw0dQbAA6T-3-ELpcAHO2fwdis8M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

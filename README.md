@@ -46,3 +46,17 @@ Never place Firebase service-account JSON/private keys, OneSignal REST API keys,
 6. Extract the artifact ZIP and install the APK on your Android phone.
 
 This workflow installs Gradle 8.13 on the hosted runner, so the project does not need a local Gradle wrapper. The debug APK is for testing/sideloading, not a Play Store release.
+
+
+## Startup crash protection update
+
+This version catches OneSignal initialization and debug-verification exceptions so a push-notification setup problem cannot prevent the TV WebView from launching. The GIF splash renderer also checks decoded dimensions before drawing.
+
+**Push notification configuration note:** The Firebase Admin/service-account JSON uploaded to OneSignal is not the Android client configuration file. For reliable Android push delivery, the Firebase project's `google-services.json` (client config) and matching Google Services Gradle setup may also be required. Do not put a Firebase Admin private-key JSON file in this Android project or GitHub repository.
+
+
+## Firebase Android client configuration
+
+The Firebase Android client configuration for project `tarongo-tv` has been added at `app/google-services.json`. Its package name matches `com.tarangatelevision.app`, and its sender/project number matches the OneSignal FCM sender configured for this app. The Google Services Gradle plugin is enabled for the app module.
+
+This file is an Android client configuration, not a Firebase Admin service-account private key. Never add an Admin service-account JSON/private key to this repository.
